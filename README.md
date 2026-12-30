@@ -46,7 +46,7 @@ Orange lines lead to public Internet addresses. Green lines lead to devices on y
 ### Build and run
 
 ```bash
-git clone https://github.com/<your-user>/NetSpez.git
+git clone https://github.com/speeziq/NetSpez.git
 cd NetSpez
 dotnet restore
 dotnet run
