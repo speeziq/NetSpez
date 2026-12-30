@@ -33,7 +33,8 @@ Orange lines lead to public Internet addresses. Green lines lead to devices on y
 ## Screenshot
 
 <p align="center">
-  <em>Screenshot coming soon.</em>
+  
+  <img width="1280" height="800" alt="preview" src="https://github.com/user-attachments/assets/b4dc464c-cbab-4f17-9615-98c9a7434004" />
 </p>
 
 ## Getting started
