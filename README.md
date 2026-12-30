@@ -27,20 +27,22 @@
 
 Command-line tools such as `netstat` print long lists of addresses and process IDs. NetSpez turns that output into a live picture: your computer in the middle, every remote address around it, and the application behind each connection.
 
-```text
-┌──────────────────────────────────────────────────────────────────────┐
-│  NetSpez                                  5 connections · 4 internet │
-├──────────────────────────────────────────────────────────────────────┤
-│                                 ( ◯ )                                │
-│  [ printer ]───────┐           ┌──────┐           ┌───────[ browser ]──( )──( )
-│  192.168.1.20      ├───────────┤  PC  ├───────────┤       203.0.113.10
-│  [ file share ]────┘           └──────┘           └───────[ chat app ]
-│  192.168.1.5                                              198.51.100.7
-├──────────────────────────────────────────────────────────────────────┤
-│  Application     Protocol    Remote                  State           │
-│  browser         TCP         203.0.113.10:443        ESTABLISHED     │
-│  chat app        TCP         198.51.100.7:443        ESTABLISHED     │
-└──────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    USER(("👤 User")):::me --> PC["🖥️ This PC"]:::me
+
+    PC --> B["🌐 Browser"]:::app
+    PC --> C["💬 Chat app"]:::app
+    PC --> F["📁 File share"]:::app
+
+    B --> S1["203.0.113.10<br/>Internet"]:::net
+    C --> S2["198.51.100.7<br/>Internet"]:::net
+    F --> L1["192.168.1.5<br/>Local network"]:::lan
+
+    classDef me fill:#1D4ED8,stroke:#38BDF8,color:#fff
+    classDef app fill:#1F2937,stroke:#94A3B8,color:#fff
+    classDef net fill:#B45309,stroke:#F59E0B,color:#fff
+    classDef lan fill:#15803D,stroke:#22C55E,color:#fff
 ```
 
 <p align="center"><sub>Illustration with example data</sub></p>
