@@ -1,0 +1,110 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:NetSpez.Controls"
+        x:Class="NetSpez.MainWindow"
+        Title="NetSpez"
+        Icon="avares://NetSpez/assets/logo.ico"
+        Width="1080" Height="680" MinWidth="860" MinHeight="540"
+        FontSize="12"
+        Background="#080C16">
+
+    <!-- Shared styles for the dashboard panels and texts. -->
+    <Window.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="#111827"/>
+            <Setter Property="BorderBrush" Value="#1F2A44"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Foreground" Value="#8B98A9"/>
+        </Style>
+        <Style Selector="TextBlock.number">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+        <Style Selector="SelectableTextBlock.value">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,1,0,6"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,*" Margin="8">
+
+        <!-- Header: app name and two plain counters. -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="4,0,4,8">
+            <TextBlock Text="NetSpez" FontSize="16" FontWeight="SemiBold"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" Opacity="0.65"
+                        VerticalAlignment="Center">
+                <TextBlock Text="{Binding TotalCount, StringFormat='{}{0} connections'}"/>
+                <TextBlock Text="{Binding ExternalCount, StringFormat='{}{0} internet'}"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Body: map and details on top, full-width table below. Drag the bar to resize. -->
+        <Grid Grid.Row="1" RowDefinitions="3*,8,2*">
+
+            <Grid Grid.Row="0" ColumnDefinitions="*,220">
+                <Border Classes="card" ClipToBounds="True">
+                    <controls:NetworkMap x:Name="Map"/>
+                </Border>
+
+                <Border Grid.Column="1" Classes="card" Margin="8,0,0,0" Padding="10">
+                    <ScrollViewer>
+                        <StackPanel>
+                            <TextBlock Text="Details" FontSize="13" FontWeight="Bold" Margin="0,0,0,8"/>
+
+                            <TextBlock Classes="label" Text="APPLICATION"/>
+                            <SelectableTextBlock Classes="value" Text="{Binding Selected.ProcessName}"/>
+                            <TextBlock Classes="label" Text="PROCESS ID"/>
+                            <SelectableTextBlock Classes="value" Text="{Binding Selected.ProcessId}"/>
+                            <TextBlock Classes="label" Text="PROTOCOL / STATE"/>
+                            <SelectableTextBlock Classes="value" Text="{Binding Selected.Protocol}"/>
+                            <SelectableTextBlock Classes="value" Text="{Binding Selected.State}"/>
+                            <TextBlock Classes="label" Text="LOCAL ADDRESS"/>
+                            <SelectableTextBlock Classes="value" Text="{Binding Selected.Local}"/>
+                            <TextBlock Classes="label" Text="REMOTE ADDRESS"/>
+                            <SelectableTextBlock Classes="value" Text="{Binding Selected.Remote}"/>
+                            <TextBlock Classes="label" Text="LOCATION"/>
+                            <SelectableTextBlock Classes="value" Text="{Binding Selected.Location}"/>
+                            <TextBlock Classes="label" Text="OWNER"/>
+                            <SelectableTextBlock Classes="value" Text="{Binding Selected.Organization}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <GridSplitter Grid.Row="1" ResizeDirection="Rows" Background="Transparent"/>
+
+            <Border Grid.Row="2" Classes="card" Padding="6" ClipToBounds="True">
+                <DataGrid RowHeight="24" FontSize="12"
+                          ItemsSource="{Binding Connections}"
+                          SelectedItem="{Binding Selected}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          GridLinesVisibility="Horizontal"
+                          CanUserResizeColumns="True"
+                          CanUserSortColumns="True"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Application" Binding="{Binding ProcessName}"  Width="2*"/>
+                        <DataGridTextColumn Header="Protocol"    Binding="{Binding Protocol}"     Width="Auto"/>
+                        <DataGridTextColumn Header="Local"       Binding="{Binding Local}"        Width="2*"/>
+                        <DataGridTextColumn Header="Remote"      Binding="{Binding Remote}"       Width="2*"/>
+                        <DataGridTextColumn Header="State"       Binding="{Binding State}"        Width="Auto"/>
+                        <DataGridTextColumn Header="Location"    Binding="{Binding Location}"     Width="2*"/>
+                        <DataGridTextColumn Header="Owner"       Binding="{Binding Organization}" Width="2*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
+
+<!-- ============================================================
+     MIT License | NetSpez
+     Development: Speeziq & neyvex
+     ============================================================ -->

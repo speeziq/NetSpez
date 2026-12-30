@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Project file: target framework, package metadata, and NuGet dependencies. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- Asks for administrator rights (UAC) on Windows. -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Icon of NetSpez.exe. -->
+    <ApplicationIcon>assets\logo.ico</ApplicationIcon>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>NetSpez</AssemblyName>
+    <RootNamespace>NetSpez</RootNamespace>
+    <Version>0.1.0</Version>
+    <Product>NetSpez</Product>
+    <Authors>Speeziq &amp; neyvex</Authors>
+    <Company>Speeziq &amp; neyvex</Company>
+    <Description>Real-time network connection monitor built with C# and Avalonia UI.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Embedded so the window and taskbar can use it. -->
+    <AvaloniaResource Include="assets\logo.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.0.10" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.0.10" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.0.10" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.0.10" />
+  </ItemGroup>
+
+</Project>
+
+<!-- ============================================================
+     MIT License | NetSpez
+     Development: Speeziq & neyvex
+     ============================================================ -->

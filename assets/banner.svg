@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" font-family="Segoe UI, Arial, sans-serif">
+  <title>NetSpez - network connection monitor</title>
+  <rect width="1200" height="340" rx="16" fill="#0B1120"/>
+
+  <g transform="translate(70 92) scale(1.25)">
+    <rect width="64" height="64" rx="14" fill="#0F172A" stroke="#1E293B"/>
+    <g fill="none"><path d="M32 32 L32 14 M32 32 L48 44 M32 32 L16 44" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="32" cy="32" r="7" fill="#F8FAFC"/>
+    <circle cx="32" cy="14" r="5" fill="#38BDF8"/>
+    <circle cx="48" cy="44" r="5" fill="#38BDF8"/>
+    <circle cx="16" cy="44" r="5" fill="#38BDF8"/></g>
+  </g>
+  <text x="170" y="150" font-size="58" font-weight="700" fill="#F8FAFC">NetSpez</text>
+  <text x="70" y="226" font-size="22" fill="#94A3B8">See which apps connect, and where they go.</text>
+  <text x="70" y="262" font-size="16" fill="#64748B">C#  ·  Avalonia UI  ·  MIT</text>
+
+  <rect x="740" y="34" width="410" height="272" rx="10" fill="#080C16" stroke="#334155"/>
+  <circle cx="758" cy="52" r="4" fill="#475569"/><circle cx="772" cy="52" r="4" fill="#475569"/><circle cx="786" cy="52" r="4" fill="#475569"/>
+  <text x="804" y="57" font-size="13" fill="#CBD5E1">NetSpez</text>
+  <path d="M900 160 Q875 112 850 112" fill="none" stroke="#F59E0B" stroke-width="2"/><rect x="760" y="96" width="90" height="32" rx="6" fill="#111827" stroke="#F59E0B"/><circle cx="776" cy="112" r="7" fill="#F59E0B"/><rect x="790" y="105" width="46" height="5" rx="2" fill="#E2E8F0"/><rect x="790" y="115" width="34" height="4" rx="2" fill="#64748B"/><path d="M900 160 Q970 112 1040 112" fill="none" stroke="#F59E0B" stroke-width="2"/><rect x="1040" y="96" width="90" height="32" rx="6" fill="#111827" stroke="#F59E0B"/><circle cx="1056" cy="112" r="7" fill="#F59E0B"/><rect x="1070" y="105" width="46" height="5" rx="2" fill="#E2E8F0"/><rect x="1070" y="115" width="34" height="4" rx="2" fill="#64748B"/><path d="M900 160 Q875 162 850 162" fill="none" stroke="#F59E0B" stroke-width="2"/><rect x="760" y="146" width="90" height="32" rx="6" fill="#111827" stroke="#F59E0B"/><circle cx="776" cy="162" r="7" fill="#F59E0B"/><rect x="790" y="155" width="46" height="5" rx="2" fill="#E2E8F0"/><rect x="790" y="165" width="34" height="4" rx="2" fill="#64748B"/><path d="M900 160 Q970 162 1040 162" fill="none" stroke="#F59E0B" stroke-width="2"/><rect x="1040" y="146" width="90" height="32" rx="6" fill="#111827" stroke="#F59E0B"/><circle cx="1056" cy="162" r="7" fill="#F59E0B"/><rect x="1070" y="155" width="46" height="5" rx="2" fill="#E2E8F0"/><rect x="1070" y="165" width="34" height="4" rx="2" fill="#64748B"/><path d="M900 160 Q875 212 850 212" fill="none" stroke="#22C55E" stroke-width="2"/><rect x="760" y="196" width="90" height="32" rx="6" fill="#111827" stroke="#22C55E"/><circle cx="776" cy="212" r="7" fill="#22C55E"/><rect x="790" y="205" width="46" height="5" rx="2" fill="#E2E8F0"/><rect x="790" y="215" width="34" height="4" rx="2" fill="#64748B"/><path d="M900 160 Q970 212 1040 212" fill="none" stroke="#22C55E" stroke-width="2"/><rect x="1040" y="196" width="90" height="32" rx="6" fill="#111827" stroke="#22C55E"/><circle cx="1056" cy="212" r="7" fill="#22C55E"/><rect x="1070" y="205" width="46" height="5" rx="2" fill="#E2E8F0"/><rect x="1070" y="215" width="34" height="4" rx="2" fill="#64748B"/>
+  <rect x="874" y="138" width="52" height="34" rx="4" fill="#2563EB"/>
+  <rect x="892" y="172" width="16" height="8" fill="#334155"/>
+  <rect x="882" y="180" width="36" height="4" rx="2" fill="#334155"/>
+  <rect x="756" y="248" width="378" height="1" fill="#1F2937"/><rect x="760" y="257" width="70" height="5" rx="2" fill="#94A3B8"/><rect x="880" y="257" width="90" height="5" rx="2" fill="#475569"/><rect x="1030" y="257" width="60" height="5" rx="2" fill="#475569"/><rect x="756" y="272" width="378" height="1" fill="#1F2937"/><rect x="760" y="281" width="70" height="5" rx="2" fill="#94A3B8"/><rect x="880" y="281" width="90" height="5" rx="2" fill="#475569"/><rect x="1030" y="281" width="60" height="5" rx="2" fill="#475569"/>
+</svg>

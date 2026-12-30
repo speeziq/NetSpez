@@ -1,193 +1,100 @@
-<h1 align="center">NetSpez</h1>
-
 <p align="center">
-  <b>See which apps on your computer are connected, and where they go.</b>
+  <img src="assets/banner.svg" alt="NetSpez" width="100%"/>
 </p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/.NET-8.0-512BD4" alt=".NET 8"/>
-  <img src="https://img.shields.io/badge/UI-Avalonia%2011-8B5CF6" alt="Avalonia 11"/>
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0EA5E9" alt="Windows and Linux"/>
-  <img src="https://img.shields.io/badge/license-MIT-22C55E" alt="MIT License"/>
-  <img src="https://img.shields.io/badge/status-early%20development-F59E0B" alt="Early development"/>
-</p>
+## Overview
 
-<p align="center">
-  <a href="#features">Features</a> ·
-  <a href="#getting-started">Getting started</a> ·
-  <a href="#using-the-map">Using the map</a> ·
-  <a href="#how-it-works">How it works</a> ·
-  <a href="#privacy">Privacy</a>
-</p>
+NetSpez shows the connections your computer is making, right now. Each remote endpoint is plotted around a drawing of your machine, so you can see at a glance:
 
+- **Where the connection goes:** country and city of the remote address.
+- **Who owns it:** the organization or ISP behind the IP address.
+- **Which application is behind it:** the process that opened the connection.
 
----
-
-## Why NetSpez
-
-Command-line tools such as `netstat` print long lists of addresses and process IDs. NetSpez turns that output into a live picture: your computer in the middle, every remote address around it, and the application behind each connection.
-
-```mermaid
-flowchart LR
-    USER(("👤 User")):::me --> PC["🖥️ This PC"]:::me
-
-    PC --> B["🌐 Browser"]:::app
-    PC --> C["💬 Chat app"]:::app
-    PC --> F["📁 File share"]:::app
-
-    B --> S1["203.0.113.10<br/>Internet"]:::net
-    C --> S2["198.51.100.7<br/>Internet"]:::net
-    F --> L1["192.168.1.5<br/>Local network"]:::lan
-
-    classDef me fill:#1D4ED8,stroke:#38BDF8,color:#fff
-    classDef app fill:#1F2937,stroke:#94A3B8,color:#fff
-    classDef net fill:#B45309,stroke:#F59E0B,color:#fff
-    classDef lan fill:#15803D,stroke:#22C55E,color:#fff
-```
-
-<p align="center"><sub>Illustration with example data</sub></p>
+Orange lines lead to public Internet addresses. Green lines lead to devices on your local network.
 
 ## Features
 
-| | |
-|---|---|
-| **Live monitoring** | Active connections, refreshed every 3 seconds |
-| **Visual map** | One card per remote address, with an icon for every extra connection |
-| **App identification** | Process name and PID for each connection |
-| **Location and owner** | Country, city, and organization of public IP addresses |
-| **State colors** | Established, connecting, closing, and UDP at a glance |
-| **Details and table** | Select a card or a row to inspect and copy its details |
+- Live list of active TCP and UDP connections, refreshed every 3 seconds
+- Visual map of your machine with remote endpoints arranged around it
+- Geographic and ownership lookup for remote IP addresses (cached in memory)
+- Process identification: which app opened each connection
+- Details panel for the selected connection
+- Dark theme built with the Fluent design system
+- Cross-platform desktop UI powered by Avalonia
+
+## Platform support
+
+| Platform | Status |
+|----------|--------|
+| Windows  | Supported (uses `netstat -ano`) |
+| Linux    | Supported (uses `ss -tunap`) |
+| macOS    | Not yet supported |
+
+## Screenshot
+
+<p align="center">
+  <em>Screenshot coming soon.</em>
+</p>
 
 ## Getting started
 
 ### Requirements
 
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- Windows 10/11, or Linux with the `ss` tool (package `iproute2`)
+- Windows 10/11 or a modern Linux distribution
 
-### Run from source
+### Build and run
 
 ```bash
 git clone https://github.com/<your-user>/NetSpez.git
 cd NetSpez
+dotnet restore
 dotnet run
 ```
 
-On **Windows**, NetSpez asks for administrator rights (UAC), so run this from an elevated terminal or start Visual Studio as administrator.
-
-On **Linux**, run with `sudo` to see the names of processes owned by other users.
-
-### Build a single executable
-
-```bash
-# Windows
-dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true
-
-# Linux
-dotnet publish -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true
-```
-
-The output is in `bin/Release/net8.0/<runtime>/publish/`.
-
-## Using the map
-
-| Action | Result |
-|---|---|
-| Drag the background | Move the map |
-| Mouse wheel | Zoom in or out |
-| Double-click | Reset the view |
-| Hover a card | Show connection details |
-| Click a card | Select it in the table and the details panel |
-
-The map shows up to 16 remote addresses. The table always lists every connection.
-
-| Line color | Meaning |
-|---|---|
-| Green | Established |
-| Amber | Connecting |
-| Gray | Closing or waiting |
-| Blue | UDP |
-
-Card borders are **amber** for Internet addresses and **green** for your local network.
-
-## How it works
-
-```mermaid
-flowchart LR
-    OS([netstat / ss]):::sys --> CS[ConnectionService]:::core
-    CS --> VM[MainViewModel]:::core
-    VM --> MAP[Network map]:::ui
-    VM --> TB[Table and details]:::ui
-    VM <--> GS[GeoService]:::geo
-    GS <--> API([ipwho.is]):::geo
-
-    classDef sys fill:#334155,stroke:#94A3B8,color:#fff
-    classDef core fill:#1D4ED8,stroke:#38BDF8,color:#fff
-    classDef ui fill:#15803D,stroke:#22C55E,color:#fff
-    classDef geo fill:#B45309,stroke:#F59E0B,color:#fff
-```
-
-### One refresh cycle
-
-```mermaid
-sequenceDiagram
-    participant App as NetSpez
-    participant OS as System
-    participant Geo as ipwho.is
-    loop Every 3 seconds
-        App->>OS: Read active connections
-        OS-->>App: Addresses and process IDs
-        opt New public address
-            App->>Geo: Where is it, and who owns it?
-            Geo-->>App: Country, city, owner
-        end
-        App->>App: Update map and table
-    end
-```
+> **Note:** On Windows NetSpez asks for administrator rights (UAC). Run it from an elevated terminal or Visual Studio. On Linux, use `sudo` to see all process names.
 
 ## Project structure
 
 ```
 NetSpez/
-├── Controls/      Network map
-├── Models/        Connection data
-├── Services/      Connection reading, IP helpers, location lookup
-├── ViewModels/    Application logic
-├── assets/        Logo, icon, banner
-├── app.manifest   Administrator rights on Windows
-└── MainWindow.axaml
+├── Models/            Data models (ConnectionInfo)
+├── ViewModels/        Application logic and data binding
+├── Services/          OS commands, IP helpers, geolocation
+├── Controls/          Custom map control
+├── assets/            Logo and other static files
+├── App.axaml(.cs)     Application startup and theme
+├── MainWindow.axaml   Main window layout
+└── Program.cs         Entry point
 ```
 
-## Privacy
+## How it works
 
-- Public remote IP addresses are sent to [ipwho.is](https://ipwho.is) over HTTPS to find their location and owner.
-- Private and local addresses are never sent.
-- NetSpez does not save your connections to disk.
-- Blur IP addresses, your user name, and your computer name before sharing screenshots.
+1. `ConnectionService` runs `netstat` (Windows) or `ss` (Linux) and parses the output.
+2. `MainViewModel` compares the new list with the previous one, adding, updating, and removing connections.
+3. `GeoService` looks up the location and owner of each new public IP address in the background.
+4. `NetworkMap` draws the result around a representation of your machine.
 
-## Limitations
+## Privacy note
 
-- NetSpez **monitors only**. It does not block traffic and is not a firewall or antivirus.
-- Location data is approximate, and lookups can fail when the service limits requests.
-- Very short connections may open and close between two refreshes.
-- macOS is not supported yet.
+Public IP addresses of your connections are sent to [ipwho.is](https://ipwho.is) to get location and ownership data. Private and local addresses are never sent anywhere.
 
 ## Roadmap
 
-- [ ] Search and filter
-- [ ] Export to CSV
-- [ ] Reverse DNS names
-- [ ] Alerts for new destinations
 - [ ] macOS support
+- [ ] Filter by process, protocol, or state
+- [ ] Export the current view to CSV
+- [ ] Reverse DNS names for remote hosts
+- [ ] Alerts for new connections to unknown countries
 
 ## Contributing
 
-Issues and pull requests are welcome. For large changes, please open an issue first.
+Contributions are welcome. Please open an issue first to discuss larger changes, then send a pull request.
 
 ## License
 
 Released under the [MIT License](LICENSE).
 
----
+## Development
 
-<p align="center">Developed by <b>Speeziq & neyvex</b></p>
+Developed by **Speeziq & neyvex**.
