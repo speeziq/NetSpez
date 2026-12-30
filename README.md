@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="assets/banner.svg" alt="NetSpez" width="100%"/>
-</p>
+<h1 align="center">NetSpez</h1>
 
 <p align="center">
   <b>See which apps on your computer are connected, and where they go.</b>
@@ -22,15 +20,30 @@
   <a href="#privacy">Privacy</a>
 </p>
 
-<!-- Add a screenshot as assets/screenshot.png, then remove this comment:
-<p align="center"><img src="assets/screenshot.png" alt="NetSpez window" width="100%"/></p>
--->
 
 ---
 
 ## Why NetSpez
 
 Command-line tools such as `netstat` print long lists of addresses and process IDs. NetSpez turns that output into a live picture: your computer in the middle, every remote address around it, and the application behind each connection.
+
+```text
+┌──────────────────────────────────────────────────────────────────────┐
+│  NetSpez                                  5 connections · 4 internet │
+├──────────────────────────────────────────────────────────────────────┤
+│                                 ( ◯ )                                │
+│  [ printer ]───────┐           ┌──────┐           ┌───────[ browser ]──( )──( )
+│  192.168.1.20      ├───────────┤  PC  ├───────────┤       203.0.113.10
+│  [ file share ]────┘           └──────┘           └───────[ chat app ]
+│  192.168.1.5                                              198.51.100.7
+├──────────────────────────────────────────────────────────────────────┤
+│  Application     Protocol    Remote                  State           │
+│  browser         TCP         203.0.113.10:443        ESTABLISHED     │
+│  chat app        TCP         198.51.100.7:443        ESTABLISHED     │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+<p align="center"><sub>Illustration with example data</sub></p>
 
 ## Features
 
@@ -99,11 +112,35 @@ Card borders are **amber** for Internet addresses and **green** for your local n
 
 ```mermaid
 flowchart LR
-    OS["netstat / ss"] --> CS[ConnectionService]
-    CS --> VM[MainViewModel]
-    VM --> GS[GeoService]
-    GS --> API["ipwho.is"]
-    VM --> UI["Map, table, details"]
+    OS([netstat / ss]):::sys --> CS[ConnectionService]:::core
+    CS --> VM[MainViewModel]:::core
+    VM --> MAP[Network map]:::ui
+    VM --> TB[Table and details]:::ui
+    VM <--> GS[GeoService]:::geo
+    GS <--> API([ipwho.is]):::geo
+
+    classDef sys fill:#334155,stroke:#94A3B8,color:#fff
+    classDef core fill:#1D4ED8,stroke:#38BDF8,color:#fff
+    classDef ui fill:#15803D,stroke:#22C55E,color:#fff
+    classDef geo fill:#B45309,stroke:#F59E0B,color:#fff
+```
+
+### One refresh cycle
+
+```mermaid
+sequenceDiagram
+    participant App as NetSpez
+    participant OS as System
+    participant Geo as ipwho.is
+    loop Every 3 seconds
+        App->>OS: Read active connections
+        OS-->>App: Addresses and process IDs
+        opt New public address
+            App->>Geo: Where is it, and who owns it?
+            Geo-->>App: Country, city, owner
+        end
+        App->>App: Update map and table
+    end
 ```
 
 ## Project structure
