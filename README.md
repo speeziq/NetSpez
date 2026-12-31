@@ -99,3 +99,7 @@ Released under the [MIT License](LICENSE).
 ## Development
 
 Developed by **Speeziq & neyvex**.
+
+## Contact us
+
+Discord : @speeziq , @neyveex
