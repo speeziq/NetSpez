@@ -3,7 +3,7 @@
   <!-- Project file: target framework, package metadata, and NuGet dependencies. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <!-- Asks for administrator rights (UAC) on Windows. -->
+    <!-- Manifest keeps the app at the current user's privileges (asInvoker). -->
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- Icon of NetSpez.exe. -->
     <ApplicationIcon>assets\logo.ico</ApplicationIcon>
