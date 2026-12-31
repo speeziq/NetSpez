@@ -3,20 +3,40 @@ using System.Net.Sockets;
 
 namespace NetSpez.Services;
 
-// Small helper functions for working with IP addresses and endpoints.
-// These are pure functions: same input always gives the same output, and no UI is involved.
+// Pure helpers for endpoints and address scope. No UI and no network calls.
 public static class NetworkHelper
 {
-    // Splits a text endpoint into its address and port.
+    // Splits an endpoint and checks that the address and port are real.
     // Examples:
-    //   "192.168.1.5:443"  -> address "192.168.1.5", port 443
-    //   "[::1]:443"        -> address "::1",         port 443 (IPv6 brackets are removed)
-    // The split uses the LAST colon, because IPv6 addresses contain colons too.
-    // Parameters:
-    //   endpoint - the raw text from netstat or ss.
-    //   address  - receives the IP part (empty on failure).
-    //   port     - receives the port number (0 on failure).
-    // Returns true when the text was a valid endpoint.
+    //   "192.168.1.5:443"   -> "192.168.1.5", 443
+    //   "[fe80::1%12]:5353" -> "fe80::1", 5353 (zone id removed, brackets removed)
+    // A hostname, "*", or a port outside 0..65535 returns false.
+    public static bool TryParseEndpoint(string endpoint, out string address, out int port)
+    {
+        address = string.Empty;
+        port = 0;
+
+        if (string.IsNullOrWhiteSpace(endpoint) || !TrySplitEndpoint(endpoint.Trim(), out var raw, out port))
+            return false;
+
+        if (port is < 0 or > 65535)
+            return false;
+
+        var zone = raw.IndexOf('%');
+        if (zone >= 0)
+            raw = raw[..zone];
+
+        if (!IPAddress.TryParse(raw, out var ip))
+            return false;
+
+        if (ip.IsIPv4MappedToIPv6)
+            ip = ip.MapToIPv4();
+
+        address = ip.ToString();
+        return true;
+    }
+
+    // Splits on the last colon so IPv6 addresses survive. Does not validate the address.
     public static bool TrySplitEndpoint(string endpoint, out string address, out int port)
     {
         address = string.Empty;
@@ -26,43 +46,82 @@ public static class NetworkHelper
         if (index <= 0 || index == endpoint.Length - 1)
             return false;
 
-        address = endpoint[..index].Trim('[', ']');
+        address = endpoint[..index].Trim().Trim('[', ']');
         return int.TryParse(endpoint[(index + 1)..], out port);
     }
 
-    // Decides whether an IP address is private, local, or unknown (not public Internet).
-    // Private ranges covered:
-    //   IPv4: 10.x.x.x, 172.16-31.x.x, 192.168.x.x, 169.254.x.x (link-local), 0.x.x.x
-    //   IPv6: ::1 (loopback), fe80::/10 (link-local), fc00::/7 (unique local)
-    // If the text is not a valid IP address, we treat it as private so that it
-    // never gets sent to the external geolocation service by mistake.
+    // True when the text must not be sent to a public GeoIP service.
+    // Invalid text is treated as non-public so it never leaves the machine.
     public static bool IsPrivate(string ip)
     {
-        if (!IPAddress.TryParse(ip, out var address))
+        if (string.IsNullOrWhiteSpace(ip) || !IPAddress.TryParse(ip.Trim(), out var address))
             return true;
+
+        if (address.IsIPv4MappedToIPv6)
+            address = address.MapToIPv4();
 
         if (IPAddress.IsLoopback(address))
             return true;
 
-        // Some IPv6 sockets represent IPv4 addresses as ::ffff:a.b.c.d.
-        // Convert them back to plain IPv4 so the rules below work.
-        if (address.IsIPv4MappedToIPv6)
-            address = address.MapToIPv4();
-
         var bytes = address.GetAddressBytes();
-
-        if (address.AddressFamily == AddressFamily.InterNetwork)
+        return address.AddressFamily switch
         {
-            return bytes[0] == 10
-                || bytes[0] == 0
-                || (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31)
-                || (bytes[0] == 192 && bytes[1] == 168)
-                || (bytes[0] == 169 && bytes[1] == 254);
-        }
+            AddressFamily.InterNetwork => !IsPublicIpv4(bytes),
+            AddressFamily.InterNetworkV6 => !IsPublicIpv6(bytes),
+            _ => true
+        };
+    }
 
-        // IPv6 checks: link-local (fe80::/10) and unique local (fc00::/7).
-        return (bytes[0] == 0xFE && (bytes[1] & 0xC0) == 0x80)
-            || (bytes[0] & 0xFE) == 0xFC;
+    // Global IPv4 unicast only. Everything else (private, link-local, multicast,
+    // broadcast, documentation, benchmarking, and the reserved block) is excluded.
+    private static bool IsPublicIpv4(byte[] b)
+    {
+        if (b[0] == 0 || b[0] == 10 || b[0] == 127)
+            return false;
+        if (b[0] == 100 && b[1] is >= 64 and <= 127)
+            return false; // 100.64.0.0/10 CGNAT
+        if (b[0] == 169 && b[1] == 254)
+            return false; // link-local
+        if (b[0] == 172 && b[1] is >= 16 and <= 31)
+            return false;
+        if (b[0] == 192 && b[1] == 0 && b[2] == 0)
+            return false; // 192.0.0.0/24
+        if (b[0] == 192 && b[1] == 0 && b[2] == 2)
+            return false; // TEST-NET-1
+        if (b[0] == 192 && b[1] == 88 && b[2] == 99)
+            return false; // 6to4 anycast relay
+        if (b[0] == 192 && b[1] == 168)
+            return false;
+        if (b[0] == 198 && b[1] is 18 or 19)
+            return false; // benchmarking
+        if (b[0] == 198 && b[1] == 51 && b[2] == 100)
+            return false; // TEST-NET-2
+        if (b[0] == 203 && b[1] == 0 && b[2] == 113)
+            return false; // TEST-NET-3
+        if (b[0] >= 224)
+            return false; // multicast, reserved, broadcast
+
+        return true;
+    }
+
+    // Public IPv6 is the global unicast block 2000::/3, minus documentation and special ranges.
+    // Unspecified (::), loopback, link-local, unique-local, site-local, and multicast fall outside it.
+    private static bool IsPublicIpv6(byte[] b)
+    {
+        if ((b[0] & 0xE0) != 0x20)
+            return false;
+
+        if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x0D && b[3] == 0xB8)
+            return false; // 2001:db8::/32 documentation
+
+        if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] == 0x02 && b[4] == 0 && b[5] == 0)
+            return false; // 2001:2::/48 benchmarking
+
+        // ORCHIDv1 2001:10::/28 and ORCHIDv2 2001:20::/28.
+        if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] is >= 0x10 and <= 0x2F)
+            return false;
+
+        return true;
     }
 }
 
