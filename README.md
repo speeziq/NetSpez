@@ -53,8 +53,6 @@ dotnet restore
 dotnet run
 ```
 
-> **Note:** On Windows NetSpez asks for administrator rights (UAC). Run it from an elevated terminal or Visual Studio. On Linux, use `sudo` to see all process names.
-
 ## Project structure
 
 ```
