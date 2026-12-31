@@ -102,4 +102,4 @@ Developed by **Speeziq & neyvex**.
 
 ## Contact us
 
-Discord : ** @speeziq , @neyveex **
+Discord :**@speeziq & @neyveex**.
